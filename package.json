@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-visual-tracking",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "カメラ姿勢追跡の共通基盤 for TurboWarp (initial scaffold; algorithms not implemented).",
   "author": {
     "name": "Hiroya Kubo",

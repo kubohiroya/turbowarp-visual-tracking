@@ -91,7 +91,7 @@ pnpm run test
 pnpm run repo:check
 ```
 
-パッケージ: `@kubohiroya/turbowarp-visual-tracking@0.6.0`（初期雛形。追跡アルゴリズムは未実装）。
+パッケージ: `@kubohiroya/turbowarp-visual-tracking@0.6.1`（初期雛形。追跡アルゴリズムは未実装）。
 バンドルは `dist/visual-tracking.js`、契約は `dist/extension-manifest.json` です。
 
 `pnpm run check` は、生成物が Git と一致するかも検査します。最初のファイルをコミットしたあとで実行してください。雛形の生成では、最初のコミットもリモートへの公開も行いません。
