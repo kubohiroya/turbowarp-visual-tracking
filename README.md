@@ -14,58 +14,58 @@ Currently provides only the template's `hello [NAME]` smoke-test block, a Vite b
 
 [The marker tracking provider design](docs/marker-tracking-provider.md) covers the first provider: 6-DoF pose for planar fiducial markers of known size, which is the part of the proposal below that can be built and verified now. It is not SLAM, and it publishes through a boundary the larger system can keep.
 
-See [the Japanese implementation proposal](README.ja.md) for responsibilities, dependencies, acceptance criteria and rollback. The proposal is also copied below so this entrypoint records the intended work.
+Responsibilities, dependencies, acceptance criteria and rollback are described below, and the same proposal is in [README.ja.md](README.ja.md).
 
-### 目的
+### Purpose
 
-カメラ姿勢追跡の共通基盤を提供するTurboWarp拡張として開発する。
+Develop a TurboWarp extension that provides a common foundation for camera pose tracking.
 
-### 実装予定
+### Planned work
 
-- 特徴抽出providerを接続し、フレーム間・カメラ間の対応付けと特徴点追跡を行う。
-- PnP / RANSAC / 三角測量 / 局所最適化によってカメラまたはrigの姿勢を推定する。
-- 疎な地図、追跡品質、追跡喪失・再局在化を管理し、ARと再構成へ提供する。
+- Connect a feature-extraction provider, and match and track feature points across frames and across cameras.
+- Estimate the pose of a camera or a rig with PnP / RANSAC / triangulation / local optimization.
+- Manage the sparse map, tracking quality, tracking loss and relocalization, and provide them to AR and reconstruction.
 
-### パッケージ間の関係
+### Relationships between packages
 
-- camera-source: 内部校正と画像。
-- time-space-sync: 撮影時刻の対応と固定rigの配置。
-- 特徴抽出provider: 抽出と追跡をまとめて提供する実装も許容する。
-- AR / photogrammetry: 姿勢と疎な地図の利用側。
+- camera-source: intrinsic calibration and images.
+- time-space-sync: correspondence of capture times and the placement of a fixed rig.
+- Feature-extraction provider: an implementation that provides extraction and tracking together is also acceptable.
+- AR / photogrammetry: the consumers of the pose and the sparse map.
 
-### 設計上の条件
+### Design constraints
 
-固定rig内の配置と移動中のrig姿勢を分ける。単眼には初期化・実寸スケールの条件が必要。画像処理はWebGPU、幾何推定・地図管理はWorkerとWASMを候補とし、GPU readbackを抑える。
+Keep the placement inside a fixed rig separate from the pose of a moving rig. A monocular camera needs conditions for initialization and real-world scale. Image processing is a WebGPU candidate; geometric estimation and map management are Worker and WASM candidates; GPU readback is kept to a minimum.
 
-### 段階導入・受け入れ基準
+### Staged rollout and acceptance criteria
 
-1. 既存実装の所在・APIと校正形式を確認し、関連GitHub Issueでスコープを確定する。
-2. 互換性を保った最小経路を実装する。新経路のフィーチャーフラグは既定OFFとし、導入時に設定場所を定義する。
-3. 校正済みステレオ入力で軌跡誤差・遅延・追跡喪失率を測り、追跡喪失時に無効な姿勢を正常値として出力しない。
-4. 単体検証に加えて実カメラによる統合検証を記録する。
+1. Confirm where the existing implementation lives, its API and the calibration format, and settle the scope in the related GitHub Issue.
+2. Implement a minimal path that stays compatible. The feature flag for the new path defaults to OFF, and the place where it is set is defined when it is introduced.
+3. Measure trajectory error, latency and tracking-loss rate with calibrated stereo input, and never output an invalid pose as a normal value when tracking is lost.
+4. Record integration verification with a real camera in addition to unit verification.
 
-### ロールバック
+### Rollback
 
-抽出元の旧経路を移行中は保持し、フラグOFFで切り戻す。保存済み校正形式の互換読取りを保持する。初期雛形にはアルゴリズムもフラグもまだ存在しない。
+Keep the old path that the code was extracted from during the migration, and switch back by turning the flag OFF. Keep compatible reading of the saved calibration format. The initial scaffold has neither an algorithm nor a flag yet.
 
-### タスク管理
+### Task management
 
-この文書はローカルの提案草案。実装着手前に本リポジトリのGitHub Issuesへ依存・DoD・チェックリスト・start/done/blockedログを記録する。Issueの作成・投稿は今回の初期配置には含まない。
+This document is a local draft proposal. Before implementation starts, record dependencies, the definition of done, a checklist and start/done/blocked logs in this repository's GitHub Issues. Creating or posting Issues is not part of this initial placement.
 
 ## Planned architecture
 
 ```mermaid
 flowchart TD
-    Camera["camera-source: 画像・内部校正"] --> Sync["time-space-sync: 時刻・配置"]
-    Camera --> Tracking["visual-tracking: 姿勢・疎な地図"]
+    Camera["camera-source: images, intrinsic calibration"] --> Sync["time-space-sync: time, placement"]
+    Camera --> Tracking["visual-tracking: pose, sparse map"]
     Sync --> Tracking
-    Tracking --> AR["AR: セッション・アンカー"]
-    Tracking --> Reconstruction["photogrammetry: 深度・形状"]
+    Tracking --> AR["AR: session, anchors"]
+    Tracking --> Reconstruction["photogrammetry: depth, shape"]
     Camera --> Reconstruction
     Sync --> Reconstruction
-    Camera --> Motion["realtime-motion-capture: 身体姿勢"]
+    Camera --> Motion["realtime-motion-capture: body pose"]
     Sync --> Motion
-    AR --> Rendering["aframe: 描画"]
+    AR --> Rendering["aframe: rendering"]
     Reconstruction --> Rendering
     Motion --> Rendering
 ```
