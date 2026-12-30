@@ -3,6 +3,9 @@
 // Description: Initial scaffold for visual-tracking.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.6.2
+// Package: @kubohiroya/turbowarp-visual-tracking
+// Repository: https://github.com/kubohiroya/turbowarp-visual-tracking
 
 (function (Scratch) {
   'use strict';
